@@ -167,4 +167,4 @@ class MainActivity : Activity(), RecognitionListener {
     }
 
     private fun open(spoken: String) {
-        val aliases = mapO
+        val aliases = mapOf(
