@@ -167,4 +167,39 @@ class MainActivity : Activity(), RecognitionListener {
     }
 
     private fun open(spoken: String) {
-        val aliases = mapOf(
+        val aliases = mapOf("telegram" to "telegram", "vatsap" to "whatsapp", "instagram" to "instagram",
+            "xarita" to "maps", "musiqa" to "music", "soat" to "clock", "budilnik" to "clock",
+            "eslatmalar" to "notes", "ob havo" to "weather", "gugl" to "google")
+        val wanted = aliases[spoken] ?: spoken
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(launcher, 0)
+        val app = apps.firstOrNull { it.loadLabel(packageManager).toString().lowercase() == wanted }
+            ?: apps.firstOrNull { it.loadLabel(packageManager).toString().lowercase().contains(wanted) }
+            ?: return say("$spoken ilovasi topilmadi, Chief")
+        val intent = packageManager.getLaunchIntentForPackage(app.activityInfo.packageName)
+            ?: return say("Ocholmadim, Chief")
+        startActivity(intent)
+    }
+
+    override fun onResults(results: Bundle?) {
+        if (!active || speaking) return
+        val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+        if (heard == null) restart() else {
+            screen.text = heard
+            handle(heard)
+            if (!speaking) restart()
+        }
+    }
+
+    override fun onError(error: Int) {
+        if (active && !speaking) restart(1000)
+    }
+
+    override fun onReadyForSpeech(params: Bundle?) {}
+    override fun onBeginningOfSpeech() {}
+    override fun onRmsChanged(rmsdB: Float) {}
+    override fun onBufferReceived(buffer: ByteArray?) {}
+    override fun onEndOfSpeech() {}
+    override fun onPartialResults(partialResults: Bundle?) {}
+    override fun onEvent(eventType: Int, params: Bundle?) {}
+}
